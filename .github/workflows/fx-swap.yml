@@ -1,0 +1,37 @@
+name: サクッと計算のスワップの金利（API）
+
+on:
+  schedule:
+    - cron: '7 0 1 * *' # 日本時間 毎月1日 9:07（予約タスク 9:47 の前）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-fx-swap
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ secrets.SITES_TOKEN }}
+      SITES_TOKEN: ${{ secrets.SITES_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MONTH_LIMIT_USD: '170'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: runner
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 準備
+        run: bash runner/scripts/setup.sh
+      - name: 動かす
+        run: bash runner/scripts/fx-swap.sh

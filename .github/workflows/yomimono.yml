@@ -1,0 +1,43 @@
+name: 読みもの書き（API）
+
+on:
+  schedule:
+    - cron: '7 4 * * *' # 日本時間 毎日 13:07（予約タスク 15:23 の前）
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 'サイトの記号（oshi・machi・anzen・sakutto。空なら曜日で決める）'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-yomimono
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ secrets.SITES_TOKEN }}
+      SITES_TOKEN: ${{ secrets.SITES_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MONTH_LIMIT_USD: '170'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: runner
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 準備
+        run: bash runner/scripts/setup.sh
+      - name: 動かす
+        env:
+          SITE_INPUT: ${{ inputs.site }}
+        run: bash runner/scripts/yomimono.sh
